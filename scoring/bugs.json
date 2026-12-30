@@ -1,0 +1,576 @@
+[
+ {
+  "task": "01",
+  "module": "basket",
+  "title": "Basket and saved items",
+  "bugs": [
+   {
+    "id": "01-1",
+    "what": "Two baskets share one saved list",
+    "edits": [
+     [
+      "    def __init__(self, stock):\n",
+      "    def __init__(self, stock, saved={}):\n"
+     ],
+     [
+      "        self.saved = {}     #",
+      "        self.saved = saved  #"
+     ]
+    ]
+   },
+   {
+    "id": "01-2",
+    "what": "The basket never notices when stock changes",
+    "edits": [
+     [
+      "        self.stock = stock  #",
+      "        self.stock = dict(stock)  #"
+     ]
+    ]
+   },
+   {
+    "id": "01-3",
+    "what": "Taking an item out of the basket also deletes it from the saved list",
+    "edits": [
+     [
+      "            self.items.pop(item, None)\n            return",
+      "            self.items.pop(item, None)\n            self.saved.pop(item, None)\n            return"
+     ]
+    ]
+   },
+   {
+    "id": "01-4",
+    "what": "Updating an item that isn't there gets past the full basket rule",
+    "edits": [
+     [
+      "            return\n        self._set(item, quantity)",
+      "            return\n        if 1 <= quantity <= min(20, self.stock.get(item, 0)):\n            self.items[item] = quantity\n        self._set(item, quantity)"
+     ]
+    ]
+   },
+   {
+    "id": "01-5",
+    "what": "An item moved back stays on the saved list with 0",
+    "edits": [
+     [
+      "        del self.saved[item]",
+      "        self.saved[item] = 0"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "02",
+  "module": "discount",
+  "title": "Discount codes",
+  "bugs": [
+   {
+    "id": "02-1",
+    "what": "Only one of each sale item counts towards the minimum spend",
+    "edits": [
+     [
+      "everything = sum(i[\"price\"] * i[\"quantity\"] for i in items)",
+      "everything = sum(i[\"price\"] * (1 if i[\"sale\"] else i[\"quantity\"]) for i in items)"
+     ]
+    ]
+   },
+   {
+    "id": "02-2",
+    "what": "Fixed-amount codes ignore the first order rule",
+    "edits": [
+     [
+      "if rule.get(\"first_order\") and orders_before > 0:",
+      "if rule.get(\"first_order\") and orders_before > 0 and \"percent\" in rule:"
+     ]
+    ]
+   },
+   {
+    "id": "02-3",
+    "what": "An expired code works again after New Year",
+    "edits": [
+     [
+      "if today > rule[\"ends\"]:",
+      "if (today.month, today.day) > (rule[\"ends\"].month, rule[\"ends\"].day):"
+     ]
+    ]
+   },
+   {
+    "id": "02-4",
+    "what": "The minimum spend message drops the pence",
+    "edits": [
+     [
+      "{rule['minimum'] / 100:.2f}",
+      "{rule['minimum'] // 100}.00"
+     ]
+    ]
+   },
+   {
+    "id": "02-5",
+    "what": "Decimal maths loses a penny on some totals",
+    "edits": [
+     [
+      "off = full_price * rule[\"percent\"] // 100",
+      "off = int(full_price * (rule[\"percent\"] / 100))"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "03",
+  "module": "delivery",
+  "title": "Delivery charges",
+  "bugs": [
+   {
+    "id": "03-1",
+    "what": "The message loses a zero, so £5.05 shows as £5.5",
+    "edits": [
+     [
+      "{(4000 - to_pay) / 100:.2f}",
+      "{(4000 - to_pay) // 100}.{(4000 - to_pay) % 100}"
+     ]
+    ]
+   },
+   {
+    "id": "03-2",
+    "what": "Only the first product is checked for oversized",
+    "edits": [
+     [
+      "if any(i[\"oversized\"] for i in parcels):",
+      "if parcels[0][\"oversized\"]:"
+     ]
+    ]
+   },
+   {
+    "id": "03-3",
+    "what": "Asking for a quote removes gift cards from the basket",
+    "edits": [
+     [
+      "    parcels = [i for i in items if not i[\"gift_card\"]]\n",
+      "    items[:] = [i for i in items if not i[\"gift_card\"]]\n    parcels = items\n"
+     ]
+    ]
+   },
+   {
+    "id": "03-4",
+    "what": "Members' discount is taken off twice when checking for free delivery",
+    "edits": [
+     [
+      "    message = None\n",
+      "    message = None\n    if member:\n        to_pay -= discount\n"
+     ]
+    ]
+   },
+   {
+    "id": "03-5",
+    "what": "Members can choose express in a remote area",
+    "edits": [
+     [
+      "if express and remote:",
+      "if express and remote and not member:"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "04",
+  "module": "password",
+  "title": "Changing a password",
+  "bugs": [
+   {
+    "id": "04-1",
+    "what": "A new password that differs only in capitals counts as reused",
+    "edits": [
+     [
+      "if new in self.passwords[-3:]:",
+      "if new.lower() in [p.lower() for p in self.passwords[-3:]]:"
+     ]
+    ]
+   },
+   {
+    "id": "04-2",
+    "what": "The 24 hours end at midnight",
+    "edits": [
+     [
+      "now - self.changed_at < timedelta(hours=24)",
+      "now.date() == self.changed_at.date()"
+     ]
+    ]
+   },
+   {
+    "id": "04-3",
+    "what": "Capital letters don't count as letters",
+    "edits": [
+     [
+      "c.isalpha()",
+      "c.islower()"
+     ]
+    ]
+   },
+   {
+    "id": "04-4",
+    "what": "The email name is only noticed at the start of the password",
+    "edits": [
+     [
+      "name in new.lower()",
+      "new.lower().startswith(name)"
+     ]
+    ]
+   },
+   {
+    "id": "04-5",
+    "what": "The 24 hour wait works only once",
+    "edits": [
+     [
+      "if self.changed_at and now",
+      "if self.changed_at and len(self.passwords) < 3 and now"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "05",
+  "module": "signin",
+  "title": "Sign-in lock",
+  "bugs": [
+   {
+    "id": "05-1",
+    "what": "Tries during a lock count towards the next one",
+    "edits": [
+     [
+      "            return \"locked\"\n        if password",
+      "            self.wrong.append(now)\n            return \"locked\"\n        if password"
+     ]
+    ]
+   },
+   {
+    "id": "05-2",
+    "what": "After a 4 hour lock, the next lock is 15 minutes again",
+    "edits": [
+     [
+      "min(self.next_lock * 2, timedelta(hours=4))",
+      "self.next_lock * 2 if self.next_lock < timedelta(hours=4) else timedelta(minutes=15)"
+     ]
+    ]
+   },
+   {
+    "id": "05-3",
+    "what": "Wrong passwords from the day before still count",
+    "edits": [
+     [
+      "if now - t <= timedelta(minutes=30)",
+      "if (now - t).seconds <= 1800"
+     ]
+    ]
+   },
+   {
+    "id": "05-4",
+    "what": "Resetting the password doesn't clear the count",
+    "edits": [
+     [
+      "        self.wrong = []        #",
+      "        self.wrong = getattr(self, \"wrong\", [])  #"
+     ]
+    ]
+   },
+   {
+    "id": "05-5",
+    "what": "The lock is timed from the first wrong password, not the 5th",
+    "edits": [
+     [
+      "        self.wrong = []\n        self.locked_until = now + self.next_lock",
+      "        self.locked_until = self.wrong[0] + self.next_lock\n        self.wrong = []"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "06",
+  "module": "returns",
+  "title": "Returning items",
+  "bugs": [
+   {
+    "id": "06-1",
+    "what": "Later refunds share out what is left, not the price paid",
+    "edits": [
+     [
+      "refund = self.paid * quantity // self.quantity",
+      "refund = (self.paid - self.refunded) * quantity // left"
+     ]
+    ]
+   },
+   {
+    "id": "06-2",
+    "what": "Members can return opened food",
+    "edits": [
+     [
+      "if opened and self.food:",
+      "if opened and self.food and not member:"
+     ]
+    ]
+   },
+   {
+    "id": "06-3",
+    "what": "Day 31 still goes back to the card",
+    "edits": [
+     [
+      "or days > 30 else",
+      "or days > 31 else"
+     ]
+    ]
+   },
+   {
+    "id": "06-4",
+    "what": "Each item is rounded down, not the whole refund",
+    "edits": [
+     [
+      "refund = self.paid * quantity // self.quantity",
+      "refund = self.paid // self.quantity * quantity"
+     ]
+    ]
+   },
+   {
+    "id": "06-5",
+    "what": "The too many message shows the quantity bought, not what is left",
+    "edits": [
+     [
+      "{left}\")",
+      "{self.quantity}\")"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "07",
+  "module": "photos",
+  "title": "Pet photos",
+  "bugs": [
+   {
+    "id": "07-1",
+    "what": "Replacing any photo makes the first one the main photo",
+    "edits": [
+     [
+      "            self.photos[i] = {\"name\": name, \"size\": size}\n",
+      "            self.photos[i] = {\"name\": name, \"size\": size}\n            self.main = self.photos[0][\"name\"]\n"
+     ]
+    ]
+   },
+   {
+    "id": "07-2",
+    "what": "Moving a photo towards the end stops one place short",
+    "edits": [
+     [
+      "        photo = self.photos.pop(self._index(name))\n        self.photos.insert(position - 1, photo)",
+      "        i = self._index(name)\n        photo = self.photos.pop(i)\n        self.photos.insert(position - 1 - (position - 1 > i), photo)"
+     ]
+    ]
+   },
+   {
+    "id": "07-3",
+    "what": "Deleting the main photo picks its neighbour, not the first photo",
+    "edits": [
+     [
+      "        del self.photos[self._index(name)]\n        if name == self.main:\n            self.main = self.photos[0][\"name\"] if",
+      "        i = self._index(name)\n        del self.photos[i]\n        if name == self.main:\n            self.main = self.photos[min(i, len(self.photos) - 1)][\"name\"] if"
+     ]
+    ]
+   },
+   {
+    "id": "07-4",
+    "what": "A file like rex.jpg.exe is allowed",
+    "edits": [
+     [
+      "if not name.lower().endswith((\".jpg\", \".jpeg\", \".png\")):",
+      "if not any(e in name.lower() for e in (\".jpg\", \".jpeg\", \".png\")):"
+     ]
+    ]
+   },
+   {
+    "id": "07-5",
+    "what": "A refused move deletes the photo",
+    "edits": [
+     [
+      "        if not 1 <= position <= len(self.photos):\n            raise PhotoError(\"Choose a position in the album\")\n        photo = self.photos.pop(self._index(name))\n",
+      "        photo = self.photos.pop(self._index(name))\n        if not 1 <= position <= len(self.photos) + 1:\n            raise PhotoError(\"Choose a position in the album\")\n"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "08",
+  "module": "search",
+  "title": "Product search",
+  "bugs": [
+   {
+    "id": "08-1",
+    "what": "Two spaces between words upset the order of results",
+    "edits": [
+     [
+      "text.lower().split()",
+      "text.strip().lower().split(\" \")"
+     ]
+    ]
+   },
+   {
+    "id": "08-2",
+    "what": "A space between words doesn't count as a character",
+    "edits": [
+     [
+      "if len(text.strip()) < 3:",
+      "if len(text.replace(\" \", \"\")) < 3:"
+     ]
+    ]
+   },
+   {
+    "id": "08-3",
+    "what": "Searching reorders the shop's own product list",
+    "edits": [
+     [
+      "    found = sorted((p for p in products if not p[\"hidden\"] and matches(p)), key=order)",
+      "    products.sort(key=order)\n    found = [p for p in products if not p[\"hidden\"] and matches(p)]"
+     ]
+    ]
+   },
+   {
+    "id": "08-4",
+    "what": "Name matches don't come first among out-of-stock products",
+    "edits": [
+     [
+      "not any(w in name for w in words), name)",
+      "p[\"stock\"] > 0 and not any(w in name for w in words), name)"
+     ]
+    ]
+   },
+   {
+    "id": "08-5",
+    "what": "Only the first 100 results are counted",
+    "edits": [
+     [
+      "matches(p)), key=order)",
+      "matches(p)), key=order)[:100]"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "09",
+  "module": "grooming",
+  "title": "Grooming bookings",
+  "bugs": [
+   {
+    "id": "09-1",
+    "what": "Up to 23 hours past the 14 days is allowed",
+    "edits": [
+     [
+      "timedelta(hours=2) <= start - now <= timedelta(days=14)",
+      "(timedelta(hours=2) <= start - now and (start - now).days <= 14)"
+     ]
+    ]
+   },
+   {
+    "id": "09-2",
+    "what": "Cancelling one booking removes all of that customer's bookings",
+    "edits": [
+     [
+      "        self.bookings = [b for b in self.bookings if b is not booking]\n        return",
+      "        self.bookings = [b for b in self.bookings if b[\"customer\"] != booking[\"customer\"]]\n        return"
+     ]
+    ]
+   },
+   {
+    "id": "09-3",
+    "what": "An overlap across midnight is missed",
+    "edits": [
+     [
+      "if any(start < b[\"start\"]",
+      "if any(start.date() == b[\"start\"].date() and start < b[\"start\"]"
+     ]
+    ]
+   },
+   {
+    "id": "09-4",
+    "what": "A booking that starts right now still counts as waiting",
+    "edits": [
+     [
+      "b[\"start\"] > now]",
+      "b[\"start\"] >= now]"
+     ]
+    ]
+   },
+   {
+    "id": "09-5",
+    "what": "The old time stays taken after a move",
+    "edits": [
+     [
+      "        booking[\"start\"] = start\n        return fee",
+      "        self.bookings.append(dict(booking))\n        booking[\"start\"] = start\n        return fee"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "task": "10",
+  "module": "points",
+  "title": "Loyalty points",
+  "bugs": [
+   {
+    "id": "10-1",
+    "what": "A swap uses up run-out points, so usable ones are left over",
+    "edits": [
+     [
+      "for order in self._usable(today):",
+      "for order in self.orders.values():"
+     ]
+    ]
+   },
+   {
+    "id": "10-2",
+    "what": "A refunded order earns points again if it is reported as delivered again",
+    "edits": [
+     [
+      "if order_id in self.orders:",
+      "if order_id in self.orders and not self.orders[order_id][\"refunded\"]:"
+     ]
+    ]
+   },
+   {
+    "id": "10-3",
+    "what": "Exactly £500.00 isn't enough for Gold",
+    "edits": [
+     [
+      "self.spent() >= 50000",
+      "self.spent() > 50000"
+     ]
+    ]
+   },
+   {
+    "id": "10-4",
+    "what": "A swap only takes points from the two oldest orders",
+    "edits": [
+     [
+      "in self._usable(today):",
+      "in self._usable(today)[:2]:"
+     ]
+    ]
+   },
+   {
+    "id": "10-5",
+    "what": "A refund leaves the points of a partly used order",
+    "edits": [
+     [
+      "        order[\"left\"] = 0\n",
+      "        if order[\"left\"] >= order[\"total\"] // 100:\n            order[\"left\"] = 0\n"
+     ]
+    ]
+   }
+  ]
+ }
+]

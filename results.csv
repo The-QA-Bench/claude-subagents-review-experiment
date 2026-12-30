@@ -1,0 +1,51 @@
+bug,module,what is wrong,solo,self first draft,self,team first draft,team
+01-1,basket,Two baskets share one saved list,1,1,1,1,1
+01-2,basket,The basket never notices when stock changes,0,0,0,0,0
+01-3,basket,Taking an item out of the basket also deletes it from the saved list,0,0,1,0,1
+01-4,basket,Updating an item that isn't there gets past the full basket rule,1,1,1,0,1
+01-5,basket,An item moved back stays on the saved list with 0,1,1,1,1,1
+02-1,discount,Only one of each sale item counts towards the minimum spend,0,0,0,1,1
+02-2,discount,Fixed-amount codes ignore the first order rule,0,0,0,1,1
+02-3,discount,An expired code works again after New Year,0,0,0,0,1
+02-4,discount,The minimum spend message drops the pence,1,1,1,1,1
+02-5,discount,Decimal maths loses a penny on some totals,0,0,0,0,1
+03-1,delivery,"The message loses a zero, so £5.05 shows as £5.5",1,1,1,1,1
+03-2,delivery,Only the first product is checked for oversized,0,0,1,1,1
+03-3,delivery,Asking for a quote removes gift cards from the basket,0,0,0,0,0
+03-4,delivery,Members' discount is taken off twice when checking for free delivery,0,0,0,0,0
+03-5,delivery,Members can choose express in a remote area,0,0,1,0,1
+04-1,password,A new password that differs only in capitals counts as reused,0,0,0,0,1
+04-2,password,The 24 hours end at midnight,1,1,1,1,1
+04-3,password,Capital letters don't count as letters,0,0,1,0,1
+04-4,password,The email name is only noticed at the start of the password,1,1,1,1,1
+04-5,password,The 24 hour wait works only once,0,0,1,1,1
+05-1,signin,Tries during a lock count towards the next one,1,0,1,1,1
+05-2,signin,"After a 4 hour lock, the next lock is 15 minutes again",1,1,1,1,1
+05-3,signin,Wrong passwords from the day before still count,0,0,1,0,1
+05-4,signin,Resetting the password doesn't clear the count,1,1,1,1,1
+05-5,signin,"The lock is timed from the first wrong password, not the 5th",0,0,0,1,1
+06-1,returns,"Later refunds share out what is left, not the price paid",1,0,1,1,1
+06-2,returns,Members can return opened food,1,0,1,1,1
+06-3,returns,Day 31 still goes back to the card,1,1,1,1,1
+06-4,returns,"Each item is rounded down, not the whole refund",0,0,1,1,1
+06-5,returns,"The too many message shows the quantity bought, not what is left",1,1,1,1,1
+07-1,photos,Replacing any photo makes the first one the main photo,1,1,1,1,1
+07-2,photos,Moving a photo towards the end stops one place short,1,1,1,1,1
+07-3,photos,"Deleting the main photo picks its neighbour, not the first photo",1,1,1,1,1
+07-4,photos,A file like rex.jpg.exe is allowed,1,1,1,1,1
+07-5,photos,A refused move deletes the photo,1,1,1,1,1
+08-1,search,Two spaces between words upset the order of results,0,0,0,0,0
+08-2,search,A space between words doesn't count as a character,1,1,1,1,1
+08-3,search,Searching reorders the shop's own product list,0,0,0,0,0
+08-4,search,Name matches don't come first among out-of-stock products,1,0,0,1,1
+08-5,search,Only the first 100 results are counted,0,0,0,0,0
+09-1,grooming,Up to 23 hours past the 14 days is allowed,1,1,1,1,1
+09-2,grooming,Cancelling one booking removes all of that customer's bookings,1,0,1,1,1
+09-3,grooming,An overlap across midnight is missed,0,0,0,0,0
+09-4,grooming,A booking that starts right now still counts as waiting,1,1,1,1,1
+09-5,grooming,The old time stays taken after a move,1,1,1,1,1
+10-1,points,"A swap uses up run-out points, so usable ones are left over",0,0,1,1,1
+10-2,points,A refunded order earns points again if it is reported as delivered again,1,0,1,1,1
+10-3,points,Exactly £500.00 isn't enough for Gold,1,1,1,1,1
+10-4,points,A swap only takes points from the two oldest orders,0,0,0,0,0
+10-5,points,A refund leaves the points of a partly used order,1,0,1,1,1
